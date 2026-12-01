@@ -32,12 +32,6 @@ class Settings(BaseSettings):
     # NOTE: PLAN §2 says "claude-haiku-5-5", which is not a real model ID.
     # Pinned to the current Haiku (Claude 4.x family). Confirm before the M6 run.
     parse_model: str = "claude-haiku-4-5-20251001"
-    # Optional model-comparison run (PLAN §11); first on the cut list.
-    comparison_models: tuple[str, ...] = (
-        "claude-haiku-4-5-20251001",
-        "claude-sonnet-4-6",
-        "claude-opus-4-8",
-    )
 
     # --- Reproducibility -----------------------------------------------------
     prompt_version: str = "v1"
@@ -67,10 +61,6 @@ class Settings(BaseSettings):
     @property
     def converted_dir(self) -> Path:
         return self.interim_dir / "converted"
-
-    @property
-    def cache_dir(self) -> Path:
-        return self.data_dir / "cache"
 
     @property
     def gold_dir(self) -> Path:
@@ -103,13 +93,11 @@ class Settings(BaseSettings):
         return self.anthropic_api_key
 
 
-# USD per million tokens, as (input, output). PLACEHOLDERS — fill from
-# https://www.anthropic.com/pricing before trusting any cost number (PLAN §8/§11).
+# USD per million tokens, as (input, output). PLACEHOLDER — fill from
+# https://www.anthropic.com/pricing before trusting any cost number (PLAN §8).
 # The Message Batches API applies a ~50% discount (BATCH_DISCOUNT) on both.
 MODEL_PRICES: dict[str, tuple[float, float]] = {
     "claude-haiku-4-5-20251001": (0.0, 0.0),
-    "claude-sonnet-4-6": (0.0, 0.0),
-    "claude-opus-4-8": (0.0, 0.0),
 }
 BATCH_DISCOUNT: float = 0.5
 

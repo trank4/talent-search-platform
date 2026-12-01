@@ -69,6 +69,7 @@ exclude = ["*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["src"]
 markers = [
     "eval: LLM evals vs gold labels (needs API/parsed outputs; never run in CI)",
     "local_data: needs data/raw/ (the recruiter resumes); auto-skipped when missing",
