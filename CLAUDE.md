@@ -22,7 +22,7 @@ a deployed Streamlit link, and JSON/CSV exports. Total budget is about 9 hours o
 poetry install --with parsing,dev          # full dev environment
 poetry run pytest                          # offline unit tests (default; no API calls)
 poetry run pytest -m eval                  # LLM evals vs gold labels (uses API / parsed outputs)
-poetry run ruff check . && poetry run ruff format .
+poetry run ruff check . && poetry run black .
 poetry run resume-platform convert         # files → Markdown + conversion report
 poetry run resume-platform parse --mode batch   # LLM parsing (batch, Haiku)
 poetry run resume-platform export          # post-process + JSON/CSV exports

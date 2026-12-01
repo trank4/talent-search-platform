@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "LLM-based resume parsing and search platform (Millennium BD case study)"
 authors = [{ name = "Khoa Tran", email = "khoa.tran.uc@gmail.com" }]
 readme = "README.md"
-requires-python = ">=3.12,<4.0"
+requires-python = ">=3.12,<3.13"
 # main = app runtime. The deployed Streamlit app installs only these.
 # It reads data/exports/ (or Streamlit secrets); it never parses or calls the API.
 dependencies = [
@@ -41,9 +41,28 @@ optional = true
 [tool.poetry.group.dev.dependencies]
 pytest = "^8.3"
 ruff = "^0.7"
+black = "^24.10"
 pre-commit = "^4.0"
 poetry-plugin-export = "^1.8"
 
 [build-system]
 requires = ["poetry-core>=2.0.0"]
 build-backend = "poetry.core.masonry.api"
+
+# Black = formatter. Ruff = linter only (no ruff-format), so the two don't fight.
+[tool.black]
+line-length = 100
+target-version = ["py312"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+# Pyflakes (F), pycodestyle (E/W), isort (I), pyupgrade (UP),
+# bugbear (B), simplify (SIM). Formatting is Black's job.
+select = ["E", "W", "F", "I", "UP", "B", "SIM"]
+
+[tool.ruff.format]
+# Disabled: Black owns formatting. Left explicit so no one re-enables it by accident.
+exclude = ["*"]
