@@ -36,7 +36,7 @@ class Settings(BaseSettings):
     parse_model: str = "claude-haiku-4-5-20251001"
 
     # --- Reproducibility -----------------------------------------------------
-    prompt_version: str = "v1"
+    prompt_version: str = "v2"
     # "Present" / "till date" resolve to this fixed date (PLAN §9), so years of
     # experience are reproducible regardless of when the pipeline runs.
     as_of_date: date = date(2025, 10, 1)
@@ -80,10 +80,6 @@ class Settings(BaseSettings):
     def conversion_report(self) -> Path:
         return self.interim_dir / "conversion_report.csv"
 
-    @property
-    def run_report(self) -> Path:
-        return self.interim_dir / "run_report.json"
-
     def require_api_key(self) -> str:
         """Return the API key or raise with setup instructions (parsing commands only)."""
 
@@ -94,13 +90,5 @@ class Settings(BaseSettings):
             )
         return self.anthropic_api_key
 
-
-# USD per million tokens, as (input, output). PLACEHOLDER — fill from
-# https://www.anthropic.com/pricing before trusting any cost number (PLAN §8).
-# The Message Batches API applies a ~50% discount (BATCH_DISCOUNT) on both.
-MODEL_PRICES: dict[str, tuple[float, float]] = {
-    "claude-haiku-4-5-20251001": (0.0, 0.0),
-}
-BATCH_DISCOUNT: float = 0.5
 
 settings = Settings()

@@ -1,7 +1,7 @@
 """Parser interface and the ParseResult record (PLAN §8).
 
-Both the sync and batch parsers return a list of ParseResult behind this one interface, so
-the pipeline, cache and evals do not care which was used.
+The pipeline and evals depend only on this interface and record, not on how a parser calls the
+API (today there is one, SyncParser; a batch parser would slot in behind the same interface).
 """
 
 from __future__ import annotations
@@ -27,7 +27,6 @@ class ParseResult:
     error: str | None
     usage: dict[str, int]  # {"input": ..., "output": ...}
     latency_s: float
-    batch_id: str | None = None
 
     def to_dict(self) -> dict:
         d = asdict(self)
@@ -48,7 +47,6 @@ class ParseResult:
             error=d.get("error"),
             usage=d.get("usage", {"input": 0, "output": 0}),
             latency_s=d.get("latency_s", 0.0),
-            batch_id=d.get("batch_id"),
         )
 
 

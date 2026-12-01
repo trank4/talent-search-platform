@@ -43,8 +43,7 @@ poetry run pytest                               # offline unit tests (no API)
 poetry run pytest -m eval                        # evals vs gold labels (uses API/cache)
 poetry run ruff check . && poetry run black .    # lint + format
 poetry run resume-platform convert               # resumes -> Markdown + report
-poetry run resume-platform parse --mode batch    # LLM parsing (batch, Haiku)
-poetry run resume-platform export                # post-process + JSON/CSV exports
+poetry run resume-platform run                   # parse (Haiku) + post-process + JSON/CSV exports
 poetry run pack-secrets                          # Streamlit secrets snippet for deploy
 poetry run streamlit run app/streamlit_app.py    # run the app locally
 ```

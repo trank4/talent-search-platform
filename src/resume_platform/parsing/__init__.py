@@ -1,4 +1,4 @@
-"""Parsing layer: schema, prompt, cache and parsers (PLAN §7/§8)."""
+"""Parsing layer: schema, prompt and the sync parser (PLAN §7/§8)."""
 
 from __future__ import annotations
 

@@ -1,8 +1,8 @@
 """Synchronous parser via ``messages.parse`` (PLAN §8).
 
-Used for single files, the M3 checkpoint and debugging. Temperature defaults and SDK retries
-are left on. A result is never retried on another model -- failures are flagged for review
-downstream.
+The only parser: 10 resumes parse in about a minute, so the Message Batches API is not worth its
+polling complexity here. SDK retries stay on (anthropic 2.x no longer accepts `temperature`).
+A result is never retried on another model -- failures are flagged for review downstream.
 """
 
 from __future__ import annotations

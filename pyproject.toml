@@ -74,4 +74,5 @@ markers = [
     "eval: LLM evals vs gold labels (needs API/parsed outputs; never run in CI)",
     "local_data: needs data/raw/ (the recruiter resumes); auto-skipped when missing",
 ]
-addopts = "-ra"
+# Plain `pytest` stays offline; `pytest -m eval` overrides this to run the API evals.
+addopts = '-ra -m "not eval"'
