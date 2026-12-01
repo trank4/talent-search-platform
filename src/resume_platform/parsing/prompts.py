@@ -35,7 +35,9 @@ normalise or reformat dates.
 - List jobs most-recent-first.
 - Set employment_type correctly: mark internships, part-time and project/contract roles; \
 everything else that is a salaried role is full_time.
-- region is where the candidate CURRENTLY works, not their phone number or where they studied.
+- region is where the candidate CURRENTLY works, not their phone number or where they studied. \
+If no current location is stated, use the location of the most recent job; use unknown only \
+when neither is given.
 - Strip honorifics and suffixes from `name` ("Dr.", ", CFA"), but record CFA in cfa_status.
 - When the resume contradicts itself or is ambiguous, record it in extraction_notes instead of \
 guessing.

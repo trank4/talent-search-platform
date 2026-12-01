@@ -42,7 +42,6 @@ class Settings(BaseSettings):
     as_of_date: date = date(2025, 10, 1)
 
     # --- Post-processing thresholds (PLAN §9) --------------------------------
-    grounding_min_ratio: int = 90  # rapidfuzz partial_ratio cutoff for evidence
     phone_min_digits: int = 8
     # Seniority: Junior < mid_min <= Mid < senior_min <= Senior.
     seniority_mid_min_years: float = 3.0

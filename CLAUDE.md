@@ -62,8 +62,8 @@ poetry run streamlit run app/streamlit_app.py
   `notebooks/case_study.ipynb`; edit modules or `notebooks/story/*.md` and rebuild.
 - **Convert, don't clean:** the conversion layer only turns files into Markdown plus minimal
   normalization (whitespace, fixed ligature map). Don't add content cleaning; it's listed as future work.
-- **One model, no cascade:** all parsing uses Haiku. Results that fail validation or grounding are
-  flagged `needs_review`, not retried on another model. Grounding always checks against our own
-  converted Markdown, never LLM output.
+- **One model, no cascade:** all parsing uses Haiku. Failed results are kept as-is, never retried
+  on another model. The model returns an evidence quote per label; it is stored but not checked
+  (an LLM-as-a-judge check is future work).
 - **Code style:** type hints, short docstrings on public classes/functions explaining *why*,
   ruff-clean. Readable over clever; reviewers will read this code.

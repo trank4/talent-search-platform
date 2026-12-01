@@ -21,8 +21,8 @@ flowchart LR
 ```
 
 The **LLM extracts; Python computes.** Dates are copied verbatim by the model and normalized in
-code; years of experience, seniority and derived flags are computed in code. Every evidence quote
-is grounded against our own converted Markdown.
+code; years of experience, seniority and derived flags are computed in code. Each label comes
+with an evidence quote from the resume, kept for review (automated checking is future work).
 
 ## Requirements
 
@@ -58,7 +58,7 @@ API key. PII masking and zero-retention options are future work.
 ## Design decisions & future work
 
 See `docs/PLAN.md` (local only). Highlights: convert-don't-clean, one model (Haiku) with no
-cascade, structured outputs with grounded evidence, config-driven filters and charts.
+cascade, structured outputs with evidence quotes, config-driven filters and charts.
 
 ## AI assistance
 

@@ -2,8 +2,8 @@
 
 Structured outputs limit optional parameters and unions, so every field is required; the
 model emits "" or [] for "not present" and post-processing converts those to None. Dates are
-copied verbatim (``*_raw``) and normalized later in code. Each label carries an evidence quote
-that grounding checks against our own converted Markdown.
+copied verbatim (``*_raw``) and normalized later in code. Each label carries an evidence quote,
+stored for human review.
 """
 
 from __future__ import annotations
