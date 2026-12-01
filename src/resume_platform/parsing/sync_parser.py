@@ -21,13 +21,8 @@ MAX_TOKENS = 8192
 
 class SyncParser(ResumeParser):
     def __init__(self, client: anthropic.Anthropic | None = None) -> None:
-        self._client = client
-
-    @property
-    def client(self) -> anthropic.Anthropic:
-        if self._client is None:
-            self._client = anthropic.Anthropic(api_key=settings.require_api_key())
-        return self._client
+        # Pass a client to inject a fake in tests; otherwise build one now (needs the key).
+        self.client = client or anthropic.Anthropic(api_key=settings.require_api_key())
 
     def parse(self, docs, model: str) -> list[ParseResult]:
         return [self._call(doc, model, settings.prompt_version) for doc in docs]
