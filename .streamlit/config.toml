@@ -1,0 +1,10 @@
+# Millennium design language (PLAN §13). Fonts are reinforced in app/theme.py via CSS.
+[theme]
+primaryColor = "#1434CB"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F4F6FB"
+textColor = "#212121"
+font = "sans serif"
+
+[server]
+headless = true

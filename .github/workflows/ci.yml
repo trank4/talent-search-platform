@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Poetry
+        run: pipx install poetry
+
+      - name: Install dependencies (parsing + dev; offline tests need the libs)
+        run: poetry install --with parsing,dev
+
+      - name: Local-only guard (no recruiter material tracked; PLAN §15.1)
+        run: poetry run python scripts/check_local_only.py --all-tracked
+
+      - name: Ruff (lint)
+        run: poetry run ruff check .
+
+      - name: Black (format check)
+        run: poetry run black --check .
+
+      - name: Pytest (offline unit tests only; eval/local_data auto-skip)
+        run: poetry run pytest -m "not eval and not local_data"
