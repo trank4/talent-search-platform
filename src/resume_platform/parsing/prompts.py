@@ -8,31 +8,20 @@ what each label means, and the rules that drive accuracy (verbatim dates and evi
 from __future__ import annotations
 
 import base64
+from enum import StrEnum
 
 from ..conversion.base import ConvertedDoc
+from ..taxonomy import SECTOR_DEFS, STRATEGY_DEFS
 
-# One-line definitions keep label accuracy high. Keep in sync with taxonomy.py.
-_STRATEGY_DEFS = """\
-- fundamental_equity: company-level research and modelling, long/short equity
-- systematic_quant: builds or backtests signals or models
-- quant_dev: engineering in pricing or trading libraries (C++/C#)
-- credit: corporate/sovereign credit, high yield, distressed
-- macro: rates, FX, cross-asset macro
-- private_markets: private equity, venture, private credit
-- other: none of the above"""
 
-_SECTOR_DEFS = """\
-- technology: software, semis, hardware, internet
-- media_telecom: media, telecom, entertainment (TMT = technology + media_telecom)
-- healthcare: pharma, biotech, medtech, diagnostics, hospitals
-- financials: banks, insurers, asset managers, exchanges
-- energy: oil & gas, renewables, utilities-adjacent power
-- industrials: capital goods, transport, aerospace & defence
-- consumer: retail, staples, discretionary, leisure
-- real_estate: REITs, property
-- materials: chemicals, metals & mining, packaging
-- utilities: regulated power, water, gas utilities
-- generalist: no stated sector focus"""
+def _bullets(defs: dict[StrEnum, str]) -> str:
+    """Render definitions as "- code: meaning" lines; one-liners keep label accuracy high."""
+
+    return "\n".join(f"- {member.value}: {text}" for member, text in defs.items())
+
+
+_STRATEGY_DEFS = _bullets(STRATEGY_DEFS)
+_SECTOR_DEFS = _bullets(SECTOR_DEFS)
 
 SYSTEM_PROMPT = f"""\
 You extract structured data from a finance candidate's resume for a hedge fund Business \

@@ -48,6 +48,17 @@ STRATEGY_LABELS: dict[Strategy, str] = {
     Strategy.OTHER: "Other",
 }
 
+# One-line meanings, rendered into the system prompt (and reusable as UI tooltips).
+STRATEGY_DEFS: dict[Strategy, str] = {
+    Strategy.FUNDAMENTAL_EQUITY: "company-level research and modelling, long/short equity",
+    Strategy.SYSTEMATIC_QUANT: "builds or backtests signals or models",
+    Strategy.QUANT_DEV: "engineering in pricing or trading libraries (C++/C#)",
+    Strategy.CREDIT: "corporate/sovereign credit, high yield, distressed",
+    Strategy.MACRO: "rates, FX, cross-asset macro",
+    Strategy.PRIVATE_MARKETS: "private equity, venture, private credit",
+    Strategy.OTHER: "none of the above",
+}
+
 
 class Sector(StrEnum):
     """Industry coverage only; no overlap with Strategy (credit/macro are strategies)."""
@@ -77,6 +88,20 @@ SECTOR_LABELS: dict[Sector, str] = {
     Sector.MATERIALS: "Materials",
     Sector.UTILITIES: "Utilities",
     Sector.GENERALIST: "Generalist",
+}
+
+SECTOR_DEFS: dict[Sector, str] = {
+    Sector.TECHNOLOGY: "software, semis, hardware, internet",
+    Sector.MEDIA_TELECOM: "media, telecom, entertainment (TMT = technology + media_telecom)",
+    Sector.HEALTHCARE: "pharma, biotech, medtech, diagnostics, hospitals",
+    Sector.FINANCIALS: "banks, insurers, asset managers, exchanges",
+    Sector.ENERGY: "oil & gas, renewables, utilities-adjacent power",
+    Sector.INDUSTRIALS: "capital goods, transport, aerospace & defence",
+    Sector.CONSUMER: "retail, staples, discretionary, leisure",
+    Sector.REAL_ESTATE: "REITs, property",
+    Sector.MATERIALS: "chemicals, metals & mining, packaging",
+    Sector.UTILITIES: "regulated power, water, gas utilities",
+    Sector.GENERALIST: "no stated sector focus",
 }
 
 
