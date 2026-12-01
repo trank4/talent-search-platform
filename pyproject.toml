@@ -16,9 +16,7 @@ dependencies = [
 ]
 
 [project.scripts]
-resume-platform = "resume_platform.cli:main"
 build-notebook = "scripts.build_notebook:main"
-pack-secrets = "resume_platform.cli:pack_secrets"
 
 [tool.poetry]
 packages = [{ include = "resume_platform", from = "src" }]

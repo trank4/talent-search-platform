@@ -40,11 +40,9 @@ poetry run pre-commit install
 
 ```bash
 poetry run pytest                               # offline unit tests (no API)
-poetry run pytest -m eval                        # evals vs gold labels (uses API/cache)
+poetry run pytest -m eval                        # evals vs gold labels (reads data/exports/)
 poetry run ruff check . && poetry run black .    # lint + format
-poetry run resume-platform convert               # resumes -> Markdown + report
-poetry run resume-platform run                   # parse (Haiku) + post-process + JSON/CSV exports
-poetry run pack-secrets                          # Streamlit secrets snippet for deploy
+PYTHONPATH=src poetry run python -m resume_platform.pipeline   # parse (Haiku) + features + JSON/CSV exports
 poetry run streamlit run app/streamlit_app.py    # run the app locally
 ```
 

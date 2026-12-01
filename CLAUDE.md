@@ -23,10 +23,8 @@ poetry install --with parsing,dev          # full dev environment
 poetry run pytest                          # offline unit tests (default; no API calls)
 poetry run pytest -m eval                  # LLM evals vs gold labels (uses API / parsed outputs)
 poetry run ruff check . && poetry run black .
-poetry run resume-platform convert         # files → Markdown + conversion report
-poetry run resume-platform run             # parse (Haiku) + post-process + JSON/CSV exports
+PYTHONPATH=src poetry run python -m resume_platform.pipeline   # parse (Haiku) + features + JSON/CSV exports
 poetry run build-notebook                  # regenerate notebooks/case_study.ipynb (local only)
-poetry run pack-secrets                    # print Streamlit secrets snippet for the deployed app
 poetry run streamlit run app/streamlit_app.py
 ```
 
@@ -36,7 +34,7 @@ poetry run streamlit run app/streamlit_app.py
   pre-commit hook before every commit. If a key ever reaches a commit, stop and tell Khoa so he can
   rotate it. The deployed app must not need the key.
 - **API usage:** don't guess SDK parameters. Check the current Anthropic docs/SDK
-  (structured outputs via `output_config.format` / `messages.parse`, Message Batches) before writing
+  (structured outputs via `messages.parse`) before writing
   API code. Pin exact model IDs in `config.py`; no "latest" aliases.
 - **Recruiter material stays local (PLAN.md §15.1).** The resumes, the brief, and everything
   derived from them never get committed: converted Markdown, LLM cache, gold labels, exports, eval
