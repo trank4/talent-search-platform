@@ -1,0 +1,38 @@
+# --- Secrets (never commit) ---
+.env
+.streamlit/secrets.toml
+
+# --- Local-only recruiter material and everything derived from it (PLAN.md §15.1) ---
+# The repo is PUBLIC. These contain resume text, candidate details, or the brief.
+data/raw/
+data/interim/
+data/cache/
+data/gold/
+data/exports/
+docs/PLAN.md
+docs/brief.ipynb
+evals/report.json
+evals/report_first_run.json
+evals/model_comparison.json
+notebooks/
+
+# What IS committed (do not ignore): data/demo/, evals/thresholds.yaml,
+# .env.example, .streamlit/secrets.toml.example, .streamlit/config.toml
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# --- OS / IDE ---
+.DS_Store
+.idea/
+.vscode/

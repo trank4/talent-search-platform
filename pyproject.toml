@@ -1,0 +1,49 @@
+[project]
+name = "resume-platform"
+version = "0.1.0"
+description = "LLM-based resume parsing and search platform (Millennium BD case study)"
+authors = [{ name = "Khoa Tran", email = "khoa.tran.uc@gmail.com" }]
+readme = "README.md"
+requires-python = ">=3.12,<4.0"
+# main = app runtime. The deployed Streamlit app installs only these.
+# It reads data/exports/ (or Streamlit secrets); it never parses or calls the API.
+dependencies = [
+    "pydantic>=2.9,<3.0",
+    "pydantic-settings>=2.5,<3.0",
+    "pandas>=2.2,<3.0",
+    "streamlit>=1.39,<2.0",
+    "plotly>=5.24,<6.0",
+]
+
+[project.scripts]
+resume-platform = "resume_platform.cli:main"
+build-notebook = "scripts.build_notebook:main"
+pack-secrets = "resume_platform.cli:pack_secrets"
+
+[tool.poetry]
+packages = [{ include = "resume_platform", from = "src" }]
+
+# parsing = pipeline: convert -> parse -> postprocess -> export. Not needed at app runtime.
+[tool.poetry.group.parsing]
+optional = true
+
+[tool.poetry.group.parsing.dependencies]
+anthropic = "^0.39"
+pdfplumber = "^0.11"
+python-docx = "^1.1"
+markitdown = "^0.0.1a3"
+rapidfuzz = "^3.10"
+pyyaml = "^6.0"
+
+[tool.poetry.group.dev]
+optional = true
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^8.3"
+ruff = "^0.7"
+pre-commit = "^4.0"
+poetry-plugin-export = "^1.8"
+
+[build-system]
+requires = ["poetry-core>=2.0.0"]
+build-backend = "poetry.core.masonry.api"
