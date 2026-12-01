@@ -1,8 +1,8 @@
 """DOCX -> Markdown via a body-order XML walk (PLAN §5).
 
 Off-the-shelf converters (e.g. markitdown) drop text-box content, which several of these
-resumes rely on (Viktor's name, headers and "MBA" live in text boxes). So we walk the
-document XML in body order and emit:
+resumes rely on (e.g. a candidate name, section headers or a degree placed in text boxes).
+So we walk the document XML in body order and emit:
 
 - paragraphs (Heading styles become ``#`` levels),
 - tables as Markdown tables,

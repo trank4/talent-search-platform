@@ -20,7 +20,9 @@ from resume_platform.parsing import SyncParser
 
 pytestmark = [pytest.mark.eval, pytest.mark.local_data]
 
-CASES = ["Vikram Shah.docx", "Viktor Sharat.docx"]
+# File names are never written in code (they are recruiter material): pick the first two
+# resumes in data/raw/ at runtime. Empty when the folder is missing, so nothing is collected.
+CASES = sorted(p.name for p in settings.raw_dir.glob("*") if p.suffix in {".docx", ".pdf"})[:2]
 
 
 @pytest.fixture(scope="module")

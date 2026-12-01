@@ -5,7 +5,7 @@ Each ``evidence`` string the model returns must appear in the normalized Markdow
 stripping Markdown table pipes, with a fuzzy threshold to absorb minor punctuation differences.
 
 Why the ligature map matters here: before normalization, the correct quote
-"Quantitative Developer" scores ~85.7 against Omar's raw "Quan�ta�ve Developer" (a false
+"Quantitative Developer" scores ~85.7 against a raw PDF line "Quan�ta�ve Developer" (a false
 alarm); after normalization it scores 100.
 """
 

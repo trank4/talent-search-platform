@@ -46,7 +46,7 @@ Strategy definitions:
 Sector definitions (industries only; credit and macro are strategies, never sectors):
 {_SECTOR_DEFS}
 
-Firm types: use sell_side_research for broker research houses (e.g. ICICI Securities, Kotak); \
+Firm types: use sell_side_research for broker and brokerage-house equity research; \
 hedge_fund, asset_manager and private_equity are buy-side; investment_bank for bulge-bracket \
 banking; commercial_bank for retail/commercial banks; corporate for industry roles."""
 

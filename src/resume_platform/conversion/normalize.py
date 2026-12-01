@@ -10,7 +10,7 @@ from __future__ import annotations
 import re
 
 # Some PDF fonts drop the "ti" ligature, leaving the Unicode replacement char
-# (e.g. Omar's "Quan�ta�ve"). "�" -> "ti" is a heuristic, which is
+# (e.g. "Quan�ta�ve" for "Quantitative"). "�" -> "ti" is a heuristic, which is
 # why such PDFs are still routed to Claude as the original (see quality.py). Map by
 # glyph only; never special-case a file name.
 LIGATURE_FIXES: dict[str, str] = {

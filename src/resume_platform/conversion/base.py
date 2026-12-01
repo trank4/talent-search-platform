@@ -16,7 +16,7 @@ from .quality import QualityReport, Route
 @dataclass
 class ConvertedDoc:
     path: Path
-    name: str  # file stem, e.g. "Viktor Sharat"
+    name: str  # file stem, e.g. "Jane Doe CV"
     sha256: str  # of the raw file bytes
     suffix: str
     markdown: str  # normalized; the independent reference text grounding runs against

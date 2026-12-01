@@ -2,8 +2,8 @@
 """Step through parsing a resume, stage by stage, for manual/debugger inspection.
 
 Run it:
-    poetry run python scripts/debug_parse.py                 # Vikram + Viktor
-    poetry run python scripts/debug_parse.py --files "Omar El-Hassan 202405.pdf"
+    poetry run python scripts/debug_parse.py                 # first two resumes in data/raw/
+    poetry run python scripts/debug_parse.py --files "<file name in data/raw>.pdf"
 
 In PyCharm: set the interpreter to ./.venv, working directory to the project root, and set
 breakpoints at the "BREAKPOINT" comments below to inspect `doc`, `content`, and `result`.
@@ -27,7 +27,10 @@ from resume_platform.conversion import convert_file  # noqa: E402
 from resume_platform.parsing.prompts import SYSTEM_PROMPT, build_user_content  # noqa: E402
 from resume_platform.parsing.sync_parser import SyncParser  # noqa: E402
 
-DEFAULT_FILES = ["Vikram Shah.docx", "Viktor Sharat.docx"]
+# File names are never written in code (recruiter material): default to the first two files.
+DEFAULT_FILES = sorted(p.name for p in settings.raw_dir.glob("*") if p.suffix in {".docx", ".pdf"})[
+    :2
+]
 
 
 def rule(title: str) -> None:

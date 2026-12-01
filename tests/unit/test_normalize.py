@@ -2,7 +2,7 @@ from resume_platform.conversion.normalize import fix_ligatures, normalize
 
 
 def test_fixes_ti_ligature_replacement_char():
-    # The "ti" ligature dropped to the Unicode replacement char (Omar's resume).
+    # The "ti" ligature dropped to the Unicode replacement char (seen in a real PDF font).
     assert normalize("Quan�ta�ve Developer") == "Quantitative Developer"
 
 
