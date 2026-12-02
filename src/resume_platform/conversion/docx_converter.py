@@ -151,18 +151,13 @@ class DocxConverter(FormatConverter):
         blocks = _headers_footers(document) + _walk(document.element.body)
         raw = "\n\n".join(blocks)
 
-        quality = assess(raw, ".docx")
+        route = assess(raw, ".docx").route
         markdown = normalize(raw)
         return ConvertedDoc(
             path=path,
-            name=path.stem,
             sha256=file_sha256(path),
-            suffix=".docx",
             markdown=markdown,
-            char_count=len(markdown),
-            quality=quality,
-            route=quality.route,
-            pdf_bytes=None,
+            route=route,
         )
 
 

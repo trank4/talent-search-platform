@@ -66,8 +66,8 @@ _PDF_INSTRUCTION = (
 def build_user_content(doc: ConvertedDoc) -> list[dict]:
     """Build the user message content for a converted doc, per its route (PLAN §5/§7)."""
 
-    if doc.route == "pdf" and doc.pdf_bytes is not None:
-        b64 = base64.standard_b64encode(doc.pdf_bytes).decode("ascii")
+    if doc.route == "pdf":
+        b64 = base64.standard_b64encode(doc.path.read_bytes()).decode("ascii")
         return [
             {
                 "type": "document",

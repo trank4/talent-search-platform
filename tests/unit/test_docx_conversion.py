@@ -64,4 +64,4 @@ def test_convert_real_docx_file(tmp_path):
     assert "# Jane Synthetic" in result.markdown
     assert "jane@example.com" in result.markdown
     assert "| --- | --- |" in result.markdown
-    assert result.sha256 and result.name == "Jane Synthetic"
+    assert result.sha256 and result.path.stem == "Jane Synthetic"

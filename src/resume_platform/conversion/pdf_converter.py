@@ -19,18 +19,13 @@ class PdfConverter(FormatConverter):
             pages = [page.extract_text() or "" for page in pdf.pages]
         raw = "\n\n".join(pages)
 
-        quality = assess(raw, ".pdf")
+        route = assess(raw, ".pdf").route
         markdown = normalize(raw)
         return ConvertedDoc(
             path=path,
-            name=path.stem,
             sha256=file_sha256(path),
-            suffix=".pdf",
             markdown=markdown,
-            char_count=len(markdown),
-            quality=quality,
-            route=quality.route,
-            pdf_bytes=path.read_bytes() if quality.route == "pdf" else None,
+            route=route,
         )
 
 

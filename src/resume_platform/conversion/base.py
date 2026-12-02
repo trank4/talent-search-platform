@@ -10,20 +10,15 @@ from dataclasses import dataclass
 from hashlib import sha256
 from pathlib import Path
 
-from .quality import QualityReport, Route
+from .quality import Route
 
 
 @dataclass
 class ConvertedDoc:
     path: Path
-    name: str  # file stem, e.g. "Jane Doe CV"
     sha256: str  # of the raw file bytes
-    suffix: str
-    markdown: str  # normalized; the independent reference text grounding runs against
-    char_count: int  # of the normalized markdown
-    quality: QualityReport
-    route: Route
-    pdf_bytes: bytes | None = None  # populated only for the "pdf" route
+    markdown: str  # normalized text sent to the model on the "markdown" route
+    route: Route  # "pdf" = lossy text, so the original file is sent instead
 
 
 class FormatConverter(ABC):
