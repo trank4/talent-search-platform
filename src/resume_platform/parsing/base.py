@@ -1,6 +1,6 @@
 """Parser interface and the ParseResult record (PLAN §8).
 
-The pipeline and evals depend only on this interface and record, not on how a parser calls the
+The pipeline depends only on this interface and record, not on how a parser calls the
 API (today there is one, SyncParser; a batch parser would slot in behind the same interface).
 """
 

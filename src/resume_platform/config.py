@@ -47,37 +47,16 @@ class Settings(BaseSettings):
     seniority_mid_min_years: float = 3.0
     seniority_senior_min_years: float = 7.0
 
-    # --- Paths (override the two roots via DATA_DIR / EVALS_DIR if needed) ----
+    # --- Paths (override the root via DATA_DIR if needed) ----------------------
     data_dir: Path = PROJECT_ROOT / "data"
-    evals_dir: Path = PROJECT_ROOT / "evals"
 
     @property
     def raw_dir(self) -> Path:
         return self.data_dir / "raw"
 
     @property
-    def interim_dir(self) -> Path:
-        return self.data_dir / "interim"
-
-    @property
-    def converted_dir(self) -> Path:
-        return self.interim_dir / "converted"
-
-    @property
-    def gold_dir(self) -> Path:
-        return self.data_dir / "gold"
-
-    @property
     def exports_dir(self) -> Path:
         return self.data_dir / "exports"
-
-    @property
-    def demo_dir(self) -> Path:
-        return self.data_dir / "demo"
-
-    @property
-    def conversion_report(self) -> Path:
-        return self.interim_dir / "conversion_report.csv"
 
     def require_api_key(self) -> str:
         """Return the API key or raise with setup instructions (parsing commands only)."""

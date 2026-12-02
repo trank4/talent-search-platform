@@ -16,8 +16,8 @@ evals/report_first_run.json
 evals/model_comparison.json
 notebooks/
 
-# What IS committed (do not ignore): data/demo/, evals/thresholds.yaml,
-# .env.example, .streamlit/secrets.toml.example, .streamlit/config.toml
+# What IS committed (do not ignore): .env.example, .streamlit/secrets.toml.example,
+# .streamlit/config.toml
 
 # --- Python ---
 __pycache__/

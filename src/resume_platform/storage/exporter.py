@@ -1,7 +1,7 @@
 """Write parse results + derived features to JSON/CSV (PLAN §10).
 
 ``candidates.json`` is the full record (features, the raw extract, normalized jobs, meta) and is
-what the app and evals read. The CSVs are flat views of it for spreadsheets: one row per
+what the app reads. The CSVs are flat views of it for spreadsheets: one row per
 candidate, per job and per degree; list columns are joined with "; ".
 """
 

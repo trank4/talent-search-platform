@@ -6,7 +6,7 @@ read it before starting any milestone, and re-read the relevant section before e
 ## What this is
 A take-home case study: parse 10 resumes (PDF/DOCX) with the Anthropic API into structured
 data, export JSON/CSV, and serve a Streamlit search app for a hedge fund Business Development
-team. Deliverables: this repo, a Jupyter notebook write-up generated from the repo's modules,
+team. Deliverables: this repo, a Jupyter notebook write-up (local only, sent to the recruiter),
 a deployed Streamlit link, and JSON/CSV exports. Total budget is about 9 hours of build time.
 
 ## How we work
@@ -21,10 +21,10 @@ a deployed Streamlit link, and JSON/CSV exports. Total budget is about 9 hours o
 ```bash
 poetry install --with parsing,dev          # full dev environment
 poetry run pytest                          # offline unit tests (default; no API calls)
-poetry run pytest -m eval                  # LLM evals vs gold labels (uses API / parsed outputs)
+poetry run pytest -m eval -s               # live API smoke test (needs key + data/raw/)
 poetry run ruff check . && poetry run black .
 PYTHONPATH=src poetry run python -m resume_platform.pipeline   # parse (Haiku) + features + JSON/CSV exports
-poetry run build-notebook                  # regenerate notebooks/case_study.ipynb (local only)
+PYTHONPATH=src poetry run python -m resume_platform.pack_secret   # Streamlit secret for the deployed app
 poetry run streamlit run app/streamlit_app.py
 ```
 
@@ -41,7 +41,7 @@ poetry run streamlit run app/streamlit_app.py
   reports, the notebook, and `docs/PLAN.md`. Before every commit, check `git status` and confirm
   the path-guard hook passed. Never use `git add -f` on these paths. Never copy resume text,
   candidate names or resume file names into code, tests, comments or prompt examples: use
-  synthetic fixtures and the synthetic `data/demo/` dataset instead. If anything from these paths
+  synthetic fixtures instead. If anything from these paths
   ever gets committed, stop and tell Khoa before going further.
 - **Don't modify `data/raw/`.** Treat the resumes as read-only inputs.
 - **The LLM extracts; Python computes.** Dates are copied verbatim by the model and normalized
@@ -56,8 +56,8 @@ poetry run streamlit run app/streamlit_app.py
 - **Tests:** unit tests must run offline and fast, and must pass in CI without the local-only files.
   Anything that hits the API is marked `@pytest.mark.eval`. Anything that needs `data/raw/` is
   marked `@pytest.mark.local_data` and skips automatically when the folder is missing.
-- **Notebook:** it is a display-only submission document and is never executed. Never hand-edit
-  `notebooks/case_study.ipynb`; edit modules or `notebooks/story/*.md` and rebuild.
+- **Notebook:** a display-only submission document under `notebooks/` (gitignored); it quotes
+  resume content, so it is sent to the recruiter directly and never committed.
 - **Convert, don't clean:** the conversion layer only turns files into Markdown plus minimal
   normalization (whitespace, fixed ligature map). Don't add content cleaning; it's listed as future work.
 - **One model, no cascade:** all parsing uses Haiku. Failed results are kept as-is, never retried

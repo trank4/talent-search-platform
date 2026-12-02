@@ -7,6 +7,7 @@ readme = "README.md"
 requires-python = ">=3.12,<3.13"
 # main = app runtime. The deployed Streamlit app installs only these.
 # It reads data/exports/ (or Streamlit secrets); it never parses or calls the API.
+# requirements.txt mirrors this list for Streamlit Community Cloud.
 dependencies = [
     "pydantic>=2.9,<3.0",
     "pydantic-settings>=2.5,<3.0",
@@ -14,9 +15,6 @@ dependencies = [
     "streamlit>=1.39,<2.0",
     "plotly>=5.24,<6.0",
 ]
-
-[project.scripts]
-build-notebook = "scripts.build_notebook:main"
 
 [tool.poetry]
 packages = [{ include = "resume_platform", from = "src" }]
@@ -29,9 +27,6 @@ optional = true
 anthropic = "^2.15.0"
 pdfplumber = "^0.11"
 python-docx = "^1.1"
-markitdown = "^0.0.1a3"
-rapidfuzz = "^3.10"
-pyyaml = "^6.0"
 
 [tool.poetry.group.dev]
 optional = true
@@ -69,8 +64,8 @@ exclude = ["*"]
 testpaths = ["tests"]
 pythonpath = ["src", "."]
 markers = [
-    "eval: LLM evals vs gold labels (needs API/parsed outputs; never run in CI)",
+    "eval: calls the Anthropic API (needs a key; never run in CI)",
     "local_data: needs data/raw/ (the recruiter resumes); auto-skipped when missing",
 ]
-# Plain `pytest` stays offline; `pytest -m eval` overrides this to run the API evals.
+# Plain `pytest` stays offline; `pytest -m eval` overrides this to run the live API smoke test.
 addopts = '-ra -m "not eval"'
