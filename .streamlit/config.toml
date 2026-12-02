@@ -1,10 +1,18 @@
-# Millennium design language (PLAN §13). Fonts are reinforced in app/theme.py via CSS.
+# Millennium design language (PLAN §13). Tokens mirror app/theme.py; Streamlit can only read
+# them from here, so this file and theme.py are the two places colors are defined.
 [theme]
+base = "light"
 primaryColor = "#1434CB"
 backgroundColor = "#FFFFFF"
 secondaryBackgroundColor = "#F4F6FB"
 textColor = "#212121"
-font = "sans serif"
+linkColor = "#1434CB"
+borderColor = "#D9DEEA"
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap, Helvetica, Arial, sans-serif"
+headingFont = "Prata:https://fonts.googleapis.com/css2?family=Prata&display=swap, Georgia, serif"
+headingFontWeights = 400
+baseRadius = "small"
+showWidgetBorder = true
 
 [server]
 headless = true
