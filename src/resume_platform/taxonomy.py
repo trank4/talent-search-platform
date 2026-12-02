@@ -1,9 +1,11 @@
-"""Fixed taxonomies shared by the prompt, the Pydantic schema, the app, and gold labels.
+"""Fixed label sets shared by the prompt, the Pydantic schema, the features and the app.
 
-Why these are here and not in the schema: the same label sets drive the structured-output
-enums, the Streamlit filter options, and the gold-label format, so they live in one place.
-Values are the stable machine codes (stored in JSON/CSV); the ``*_LABELS`` maps give the
-human-readable text shown in the UI and prompt.
+Kept outside ``parsing`` so the app can import them: importing anything from ``parsing``
+pulls in ``anthropic``, which the deployed app does not install.
+
+Each member carries its machine code (the enum value, stored in JSON/CSV), a display label
+(UI) and an optional one-line definition (rendered into the system prompt), so the three can't
+drift apart. Pydantic still sees a plain string enum.
 """
 
 from __future__ import annotations
@@ -11,191 +13,140 @@ from __future__ import annotations
 from enum import StrEnum
 
 
-class Region(StrEnum):
+class Label(StrEnum):
+    """A fixed label set: ``Member = "code", "Display label", "definition for the prompt"``."""
+
+    label: str
+    definition: str
+
+    def __new__(cls, code: str, label: str, definition: str = "") -> Label:
+        member = str.__new__(cls, code)
+        member._value_ = code
+        member.label = label
+        member.definition = definition
+        return member
+
+    @classmethod
+    def labels(cls) -> dict[str, str]:
+        """Code -> display label, in declaration order (the app's lookups and dropdowns)."""
+
+        return {m.value: m.label for m in cls}
+
+    @classmethod
+    def prompt_bullets(cls) -> str:
+        """``- code: definition`` lines; one-liners keep label accuracy high."""
+
+        return "\n".join(f"- {m.value}: {m.definition}" for m in cls)
+
+
+class Region(Label):
     """Where the candidate *currently works* (not phone or school)."""
 
-    US = "us"
-    EMEA = "emea"
-    APAC = "apac"
-    UNKNOWN = "unknown"
+    US = "us", "US"
+    EMEA = "emea", "EMEA"
+    APAC = "apac", "APAC"
+    UNKNOWN = "unknown", "Unknown"
 
 
-REGION_LABELS: dict[Region, str] = {
-    Region.US: "US",
-    Region.EMEA: "EMEA",
-    Region.APAC: "APAC",
-    Region.UNKNOWN: "Unknown",
-}
+class Strategy(Label):
+    FUNDAMENTAL_EQUITY = (
+        "fundamental_equity",
+        "Fundamental Equity",
+        "company-level research and modelling, long/short equity",
+    )
+    SYSTEMATIC_QUANT = (
+        "systematic_quant",
+        "Systematic / Quant",
+        "builds or backtests signals or models",
+    )
+    QUANT_DEV = (
+        "quant_dev",
+        "Quant Developer",
+        "engineering in pricing or trading libraries (C++/C#)",
+    )
+    CREDIT = "credit", "Credit", "corporate/sovereign credit, high yield, distressed"
+    MACRO = "macro", "Macro", "rates, FX, cross-asset macro"
+    PRIVATE_MARKETS = (
+        "private_markets",
+        "Private Markets",
+        "private equity, venture, private credit",
+    )
+    OTHER = "other", "Other", "none of the above"
 
 
-class Strategy(StrEnum):
-    FUNDAMENTAL_EQUITY = "fundamental_equity"
-    SYSTEMATIC_QUANT = "systematic_quant"
-    QUANT_DEV = "quant_dev"
-    CREDIT = "credit"
-    MACRO = "macro"
-    PRIVATE_MARKETS = "private_markets"
-    OTHER = "other"
-
-
-STRATEGY_LABELS: dict[Strategy, str] = {
-    Strategy.FUNDAMENTAL_EQUITY: "Fundamental Equity",
-    Strategy.SYSTEMATIC_QUANT: "Systematic / Quant",
-    Strategy.QUANT_DEV: "Quant Developer",
-    Strategy.CREDIT: "Credit",
-    Strategy.MACRO: "Macro",
-    Strategy.PRIVATE_MARKETS: "Private Markets",
-    Strategy.OTHER: "Other",
-}
-
-# One-line meanings, rendered into the system prompt (and reusable as UI tooltips).
-STRATEGY_DEFS: dict[Strategy, str] = {
-    Strategy.FUNDAMENTAL_EQUITY: "company-level research and modelling, long/short equity",
-    Strategy.SYSTEMATIC_QUANT: "builds or backtests signals or models",
-    Strategy.QUANT_DEV: "engineering in pricing or trading libraries (C++/C#)",
-    Strategy.CREDIT: "corporate/sovereign credit, high yield, distressed",
-    Strategy.MACRO: "rates, FX, cross-asset macro",
-    Strategy.PRIVATE_MARKETS: "private equity, venture, private credit",
-    Strategy.OTHER: "none of the above",
-}
-
-
-class Sector(StrEnum):
+class Sector(Label):
     """Industry coverage only; no overlap with Strategy (credit/macro are strategies)."""
 
-    TECHNOLOGY = "technology"
-    MEDIA_TELECOM = "media_telecom"
-    HEALTHCARE = "healthcare"
-    FINANCIALS = "financials"
-    ENERGY = "energy"
-    INDUSTRIALS = "industrials"
-    CONSUMER = "consumer"
-    REAL_ESTATE = "real_estate"
-    MATERIALS = "materials"
-    UTILITIES = "utilities"
-    GENERALIST = "generalist"
+    TECHNOLOGY = "technology", "Technology", "software, semis, hardware, internet"
+    MEDIA_TELECOM = (
+        "media_telecom",
+        "Media & Telecom",
+        "media, telecom, entertainment (TMT = technology + media_telecom)",
+    )
+    HEALTHCARE = (
+        "healthcare",
+        "Healthcare",
+        "pharma, biotech, medtech, diagnostics, hospitals",
+    )
+    FINANCIALS = "financials", "Financials", "banks, insurers, asset managers, exchanges"
+    ENERGY = "energy", "Energy", "oil & gas, renewables, utilities-adjacent power"
+    INDUSTRIALS = "industrials", "Industrials", "capital goods, transport, aerospace & defence"
+    CONSUMER = "consumer", "Consumer", "retail, staples, discretionary, leisure"
+    REAL_ESTATE = "real_estate", "Real Estate", "REITs, property"
+    MATERIALS = "materials", "Materials", "chemicals, metals & mining, packaging"
+    UTILITIES = "utilities", "Utilities", "regulated power, water, gas utilities"
+    GENERALIST = "generalist", "Generalist", "no stated sector focus"
 
 
-SECTOR_LABELS: dict[Sector, str] = {
-    Sector.TECHNOLOGY: "Technology",
-    Sector.MEDIA_TELECOM: "Media & Telecom",
-    Sector.HEALTHCARE: "Healthcare",
-    Sector.FINANCIALS: "Financials",
-    Sector.ENERGY: "Energy",
-    Sector.INDUSTRIALS: "Industrials",
-    Sector.CONSUMER: "Consumer",
-    Sector.REAL_ESTATE: "Real Estate",
-    Sector.MATERIALS: "Materials",
-    Sector.UTILITIES: "Utilities",
-    Sector.GENERALIST: "Generalist",
-}
+class FirmType(Label):
+    HEDGE_FUND = "hedge_fund", "Hedge Fund"
+    ASSET_MANAGER = "asset_manager", "Asset Manager"
+    SELL_SIDE_RESEARCH = "sell_side_research", "Sell-side Research"
+    INVESTMENT_BANK = "investment_bank", "Investment Bank"
+    PRIVATE_EQUITY = "private_equity", "Private Equity"
+    COMMERCIAL_BANK = "commercial_bank", "Commercial Bank"
+    CORPORATE = "corporate", "Corporate"
+    OTHER = "other", "Other"
 
-SECTOR_DEFS: dict[Sector, str] = {
-    Sector.TECHNOLOGY: "software, semis, hardware, internet",
-    Sector.MEDIA_TELECOM: "media, telecom, entertainment (TMT = technology + media_telecom)",
-    Sector.HEALTHCARE: "pharma, biotech, medtech, diagnostics, hospitals",
-    Sector.FINANCIALS: "banks, insurers, asset managers, exchanges",
-    Sector.ENERGY: "oil & gas, renewables, utilities-adjacent power",
-    Sector.INDUSTRIALS: "capital goods, transport, aerospace & defence",
-    Sector.CONSUMER: "retail, staples, discretionary, leisure",
-    Sector.REAL_ESTATE: "REITs, property",
-    Sector.MATERIALS: "chemicals, metals & mining, packaging",
-    Sector.UTILITIES: "regulated power, water, gas utilities",
-    Sector.GENERALIST: "no stated sector focus",
-}
+    @property
+    def is_buy_side(self) -> bool:
+        """Counts toward buy-side years (PLAN §9)."""
+
+        return self in {FirmType.HEDGE_FUND, FirmType.ASSET_MANAGER, FirmType.PRIVATE_EQUITY}
 
 
-class FirmType(StrEnum):
-    HEDGE_FUND = "hedge_fund"
-    ASSET_MANAGER = "asset_manager"
-    SELL_SIDE_RESEARCH = "sell_side_research"
-    INVESTMENT_BANK = "investment_bank"
-    PRIVATE_EQUITY = "private_equity"
-    COMMERCIAL_BANK = "commercial_bank"
-    CORPORATE = "corporate"
-    OTHER = "other"
+class EmploymentType(Label):
+    FULL_TIME = "full_time", "Full-time"
+    INTERNSHIP = "internship", "Internship"
+    PART_TIME = "part_time", "Part-time"
+    CONTRACT = "contract", "Contract"
+    PROJECT = "project", "Project"
 
 
-FIRM_TYPE_LABELS: dict[FirmType, str] = {
-    FirmType.HEDGE_FUND: "Hedge Fund",
-    FirmType.ASSET_MANAGER: "Asset Manager",
-    FirmType.SELL_SIDE_RESEARCH: "Sell-side Research",
-    FirmType.INVESTMENT_BANK: "Investment Bank",
-    FirmType.PRIVATE_EQUITY: "Private Equity",
-    FirmType.COMMERCIAL_BANK: "Commercial Bank",
-    FirmType.CORPORATE: "Corporate",
-    FirmType.OTHER: "Other",
-}
+class DegreeLevel(Label):
+    BACHELOR = "bachelor", "Bachelor's"
+    MASTER = "master", "Master's"
+    MBA = "mba", "MBA"
+    PHD = "phd", "PhD"
+    DIPLOMA = "diploma", "Diploma"
+    OTHER = "other", "Other"
 
-# Firm types that count as buy-side experience (PLAN §9, buy_side_years).
-BUY_SIDE_FIRM_TYPES: frozenset[FirmType] = frozenset(
-    {FirmType.HEDGE_FUND, FirmType.ASSET_MANAGER, FirmType.PRIVATE_EQUITY}
-)
+    @property
+    def rank(self) -> int:
+        """For "highest degree" (PLAN §9): higher wins; an MBA ties with a Master's."""
 
-
-class EmploymentType(StrEnum):
-    FULL_TIME = "full_time"
-    INTERNSHIP = "internship"
-    PART_TIME = "part_time"
-    CONTRACT = "contract"
-    PROJECT = "project"
+        return {"other": 0, "diploma": 1, "bachelor": 2, "master": 3, "mba": 3, "phd": 4}[
+            self.value
+        ]
 
 
-EMPLOYMENT_TYPE_LABELS: dict[EmploymentType, str] = {
-    EmploymentType.FULL_TIME: "Full-time",
-    EmploymentType.INTERNSHIP: "Internship",
-    EmploymentType.PART_TIME: "Part-time",
-    EmploymentType.CONTRACT: "Contract",
-    EmploymentType.PROJECT: "Project",
-}
-
-
-class DegreeLevel(StrEnum):
-    BACHELOR = "bachelor"
-    MASTER = "master"
-    MBA = "mba"
-    PHD = "phd"
-    DIPLOMA = "diploma"
-    OTHER = "other"
-
-
-DEGREE_LEVEL_LABELS: dict[DegreeLevel, str] = {
-    DegreeLevel.BACHELOR: "Bachelor's",
-    DegreeLevel.MASTER: "Master's",
-    DegreeLevel.MBA: "MBA",
-    DegreeLevel.PHD: "PhD",
-    DegreeLevel.DIPLOMA: "Diploma",
-    DegreeLevel.OTHER: "Other",
-}
-
-# Ranking for "highest degree" (PLAN §9, features). Higher wins.
-DEGREE_LEVEL_RANK: dict[DegreeLevel, int] = {
-    DegreeLevel.OTHER: 0,
-    DegreeLevel.DIPLOMA: 1,
-    DegreeLevel.BACHELOR: 2,
-    DegreeLevel.MASTER: 3,
-    DegreeLevel.MBA: 3,
-    DegreeLevel.PHD: 4,
-}
-
-
-class CfaStatus(StrEnum):
-    CHARTERHOLDER = "charterholder"
-    LEVEL3_PASSED = "level3_passed"
-    LEVEL2_PASSED = "level2_passed"
-    LEVEL1_PASSED = "level1_passed"
-    CANDIDATE = "candidate"
-    NONE = "none"
-
-
-CFA_STATUS_LABELS: dict[CfaStatus, str] = {
-    CfaStatus.CHARTERHOLDER: "CFA Charterholder",
-    CfaStatus.LEVEL3_PASSED: "CFA Level III Passed",
-    CfaStatus.LEVEL2_PASSED: "CFA Level II Passed",
-    CfaStatus.LEVEL1_PASSED: "CFA Level I Passed",
-    CfaStatus.CANDIDATE: "CFA Candidate",
-    CfaStatus.NONE: "None",
-}
+class CfaStatus(Label):
+    CHARTERHOLDER = "charterholder", "CFA Charterholder"
+    LEVEL3_PASSED = "level3_passed", "CFA Level III Passed"
+    LEVEL2_PASSED = "level2_passed", "CFA Level II Passed"
+    LEVEL1_PASSED = "level1_passed", "CFA Level I Passed"
+    CANDIDATE = "candidate", "CFA Candidate"
+    NONE = "none", "None"
 
 
 class Confidence(StrEnum):
@@ -204,22 +155,9 @@ class Confidence(StrEnum):
     LOW = "low"
 
 
-class SeniorityBand(StrEnum):
+class SeniorityBand(Label):
     """Computed from total full-time years, not extracted (PLAN §6/§9)."""
 
-    JUNIOR = "junior"
-    MID = "mid"
-    SENIOR = "senior"
-
-
-SENIORITY_BAND_LABELS: dict[SeniorityBand, str] = {
-    SeniorityBand.JUNIOR: "Junior (< 3 yrs)",
-    SeniorityBand.MID: "Mid (3–7 yrs)",
-    SeniorityBand.SENIOR: "Senior (≥ 7 yrs)",
-}
-
-
-def label_choices(labels: dict[StrEnum, str]) -> list[tuple[str, str]]:
-    """Return ``(code, label)`` pairs for building ordered UI dropdowns."""
-
-    return [(member.value, text) for member, text in labels.items()]
+    JUNIOR = "junior", "Junior (< 3 yrs)"
+    MID = "mid", "Mid (3–7 yrs)"
+    SENIOR = "senior", "Senior (≥ 7 yrs)"

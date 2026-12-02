@@ -8,20 +8,9 @@ what each label means, and the rules that drive accuracy (verbatim dates and evi
 from __future__ import annotations
 
 import base64
-from enum import StrEnum
 
 from ..conversion.base import ConvertedDoc
-from ..taxonomy import SECTOR_DEFS, STRATEGY_DEFS
-
-
-def _bullets(defs: dict[StrEnum, str]) -> str:
-    """Render definitions as "- code: meaning" lines; one-liners keep label accuracy high."""
-
-    return "\n".join(f"- {member.value}: {text}" for member, text in defs.items())
-
-
-_STRATEGY_DEFS = _bullets(STRATEGY_DEFS)
-_SECTOR_DEFS = _bullets(SECTOR_DEFS)
+from ..taxonomy import Sector, Strategy
 
 SYSTEM_PROMPT = f"""\
 You extract structured data from a finance candidate's resume for a hedge fund Business \
@@ -47,10 +36,10 @@ Only list sectors the job text names explicitly. A generalist or sector-agnostic
 guessing.
 
 Strategy definitions:
-{_STRATEGY_DEFS}
+{Strategy.prompt_bullets()}
 
 Sector definitions (industries only; credit and macro are strategies, never sectors):
-{_SECTOR_DEFS}
+{Sector.prompt_bullets()}
 
 Firm types: use sell_side_research for broker and brokerage-house equity research; \
 hedge_fund, asset_manager and private_equity are buy-side; investment_bank for bulge-bracket \

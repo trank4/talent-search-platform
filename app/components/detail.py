@@ -15,15 +15,11 @@ import streamlit as st
 from app import theme
 from app.data import CFA, REGION, SECTOR, SENIORITY, STRATEGY, label, labels
 from resume_platform.config import settings
-from resume_platform.taxonomy import (
-    DEGREE_LEVEL_LABELS,
-    EMPLOYMENT_TYPE_LABELS,
-    FIRM_TYPE_LABELS,
-)
+from resume_platform.taxonomy import DegreeLevel, EmploymentType, FirmType
 
-EMPLOYMENT = {k.value: v for k, v in EMPLOYMENT_TYPE_LABELS.items()}
-FIRM_TYPE = {k.value: v for k, v in FIRM_TYPE_LABELS.items()}
-DEGREE = {k.value: v for k, v in DEGREE_LEVEL_LABELS.items()}
+EMPLOYMENT = EmploymentType.labels()
+FIRM_TYPE = FirmType.labels()
+DEGREE = DegreeLevel.labels()
 
 
 def _to_date(value: str | None, as_of: date, end: bool = False) -> date | None:

@@ -8,20 +8,14 @@ from __future__ import annotations
 import pandas as pd
 
 from resume_platform.storage.repository import CandidateRepository
-from resume_platform.taxonomy import (
-    CFA_STATUS_LABELS,
-    REGION_LABELS,
-    SECTOR_LABELS,
-    SENIORITY_BAND_LABELS,
-    STRATEGY_LABELS,
-)
+from resume_platform.taxonomy import CfaStatus, Region, Sector, SeniorityBand, Strategy
 
 # Code -> label lookups keyed by plain strings (the DataFrame holds codes as str).
-REGION = {k.value: v for k, v in REGION_LABELS.items()}
-STRATEGY = {k.value: v for k, v in STRATEGY_LABELS.items()}
-SECTOR = {k.value: v for k, v in SECTOR_LABELS.items()}
-CFA = {k.value: v for k, v in CFA_STATUS_LABELS.items()}
-SENIORITY = {k.value: v for k, v in SENIORITY_BAND_LABELS.items()}
+REGION = Region.labels()
+STRATEGY = Strategy.labels()
+SECTOR = Sector.labels()
+CFA = CfaStatus.labels()
+SENIORITY = SeniorityBand.labels()
 
 # Coarser CFA grouping for the sidebar filter; the full status stays everywhere else.
 CFA_GROUP = {"chartered": "Chartered", "partial": "Partial", "no": "No"}

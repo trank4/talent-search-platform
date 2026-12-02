@@ -17,9 +17,8 @@ from ..config import settings
 from ..parsing.result import ParseResult
 from ..parsing.schema import Job
 from ..taxonomy import (
-    BUY_SIDE_FIRM_TYPES,
-    DEGREE_LEVEL_RANK,
     EmploymentType,
+    FirmType,
     Sector,
     SeniorityBand,
 )
@@ -173,13 +172,13 @@ class FeatureBuilder:
         full_time = [j for j in jobs if j.is_full_time]
         total_years = round(sum(j.years for j in full_time), 2)
         buy_side_years = round(
-            sum(j.years for j in full_time if j.firm_type in BUY_SIDE_FIRM_TYPES), 2
+            sum(j.years for j in full_time if FirmType(j.firm_type).is_buy_side), 2
         )
         # Jobs are most-recent-first: prefer an ongoing full-time job, else the latest one.
         current = next((j for j in full_time if j.end == PRESENT), None) or next(
             iter(full_time or jobs), None
         )
-        degrees = sorted(d.education, key=lambda e: DEGREE_LEVEL_RANK[e.degree_level])
+        degrees = sorted(d.education, key=lambda e: e.degree_level.rank)
 
         return {
             "candidate_id": candidate_id(d.name, d.email),
