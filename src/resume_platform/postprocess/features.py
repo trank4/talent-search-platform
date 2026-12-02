@@ -4,12 +4,13 @@ The model only copies facts; everything here is arithmetic or lookups, so it is 
 unit-tested and cheap to change (re-running it never calls the API).
 
 Years of experience = sum of full-time job durations (no overlap merging; a known limitation).
-"Present" resolves to ``settings.as_of_date`` so the numbers are reproducible.
+"Present" resolves to the date the pipeline runs, so years are current as of each run.
 """
 
 from __future__ import annotations
 
 import hashlib
+import re
 from dataclasses import asdict, dataclass, field
 from datetime import date
 
@@ -25,6 +26,9 @@ from ..taxonomy import (
 from .dates import ParsedDate, parse_date, parse_duration_months
 
 PRESENT = "present"
+ONGOING = ParsedDate(None, None, True, "")
+# "Since May 2022" means an ongoing job; the model may copy it into any of the three fields.
+_SINCE = re.compile(r"^\s*since\b", re.IGNORECASE)
 
 
 @dataclass
@@ -75,10 +79,11 @@ def _month_index(d: ParsedDate, as_of: date, *, is_end: bool) -> int | None:
 def normalize_job(job: Job, as_of: date) -> NormalizedJob:
     """Parse a job's verbatim dates into normalized start/end and a duration in months."""
 
-    start = parse_date(job.start_raw)
-    # "Since May 2022" in the *end* field means the job is ongoing.
-    if job.end_raw.strip().lower().startswith("since"):
-        end = ParsedDate(None, None, True, "")
+    since = next((f for f in (job.start_raw, job.end_raw, job.duration_raw) if _SINCE.match(f)), "")
+    start = parse_date(job.start_raw.strip() or since)
+    # Ongoing unless a real end date was given alongside the "since".
+    if since and (not job.end_raw.strip() or _SINCE.match(job.end_raw)):
+        end = ONGOING
     else:
         end = parse_date(job.end_raw)
 
@@ -150,7 +155,7 @@ class FeatureBuilder:
     """Turns one ParseResult into flat candidate columns plus its normalized jobs."""
 
     def __init__(self, as_of: date | None = None) -> None:
-        self.as_of = as_of or settings.as_of_date
+        self.as_of = as_of or date.today()  # "Present" = the day the pipeline runs
 
     def jobs(self, result: ParseResult) -> list[NormalizedJob]:
         if result.data is None:

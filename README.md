@@ -29,7 +29,8 @@ flowchart LR
    labels from fixed taxonomies: firm type and sectors per job, region and strategies per
    candidate, each with an evidence quote.
 3. **Compute** (`postprocess/`): **the LLM extracts; Python computes.** Dates are normalized
-   in code (`"Present"` resolves to a fixed as-of date so results are reproducible); full-time
+   in code (`"Present"` resolves to the date the pipeline runs, and "Since May 2022" counts as
+   ongoing whichever date field the model copies it into); full-time
    years, seniority band, buy-side flag, current role, and candidate-level sectors (the union
    over full-time investment roles, else "Generalist") are derived in code and unit-tested.
 4. **Export** (`storage/`): `candidates.json` (the full record) plus flat CSVs: one row per
@@ -118,7 +119,10 @@ After re-running the pipeline, re-pack and update the secret.
 - Overlapping jobs are summed, not merged, when computing years of experience.
 - Model output varies slightly between runs (e.g. whether a borderline role counts as
   full-time).
-- Some free-form date ranges (e.g. two-digit end years, "since …") may not normalize correctly.
+- Years of experience are as of the last pipeline run; re-run (and re-pack) to bring them up
+  to date.
+- Free-form dates are normalized by rules, so an unusual format (e.g. "Summer 2016") may fall
+  back to year-only precision; each such case is noted on the job.
 - No automated accuracy evals: gold labels were drafted and compared by hand.
 
 ## Future work

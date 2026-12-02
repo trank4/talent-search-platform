@@ -14,7 +14,6 @@ import streamlit as st
 
 from app import theme
 from app.data import CFA, REGION, SECTOR, SENIORITY, STRATEGY, label, labels
-from resume_platform.config import settings
 from resume_platform.taxonomy import DegreeLevel, EmploymentType, FirmType
 
 EMPLOYMENT = EmploymentType.labels()
@@ -51,7 +50,7 @@ def jobs_table(jobs: list[dict]) -> pd.DataFrame:
 def timeline_figure(jobs: list[dict], as_of: date | None = None) -> go.Figure:
     """Horizontal bars per dated job; duration-only jobs are left out (no anchor in time)."""
 
-    as_of = as_of or settings.as_of_date
+    as_of = as_of or date.today()
     fig = go.Figure()
     for j in reversed(jobs):  # oldest at the bottom
         start, end = _to_date(j["start"], as_of), _to_date(j["end"], as_of, end=True)

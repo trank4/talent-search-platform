@@ -22,7 +22,11 @@ from tests.synthetic import make_result as _result
     [
         ("May 2021", "Aug 2021", "", "2021-05", "2021-08", 3),
         ("Jan'24", "Present", "", "2024-01", "present", 21),  # present -> AS_OF (Oct 2025)
-        ("May 2024", "Since May 2024", "", "2024-05", "present", 17),  # "since" end = ongoing
+        # "Since May 2024" means ongoing, whichever field the model copied it into:
+        ("May 2024", "Since May 2024", "", "2024-05", "present", 17),
+        ("Since May 2024", "", "", "2024-05", "present", 17),
+        ("May 2024", "", "Since May 2024", "2024-05", "present", 17),
+        ("Since 2019", "Mar 2021", "", "2019", "2021-03", 26),  # a real end date wins
         ("2016", "2019", "", "2016", "2019", 47),  # year-only: Jan start, Dec end
         ("", "", "8 years 10 months", None, None, 106),  # duration only
     ],

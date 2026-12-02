@@ -7,7 +7,6 @@ never need the API key; only parsing commands do, via ``settings.require_api_key
 
 from __future__ import annotations
 
-from datetime import date
 from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -35,11 +34,8 @@ class Settings(BaseSettings):
     # Pinned to the current Haiku (Claude 4.x family). Confirm before the M6 run.
     parse_model: str = "claude-haiku-4-5-20251001"
 
-    # --- Reproducibility -----------------------------------------------------
+    # --- Prompt -------------------------------------------------------------
     prompt_version: str = "v3"
-    # "Present" / "till date" resolve to this fixed date (PLAN §9), so years of
-    # experience are reproducible regardless of when the pipeline runs.
-    as_of_date: date = date(2025, 10, 1)
 
     # --- Post-processing thresholds (PLAN §9) --------------------------------
     phone_min_digits: int = 8
