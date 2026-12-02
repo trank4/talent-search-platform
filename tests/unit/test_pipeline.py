@@ -9,8 +9,8 @@ from tests.synthetic import make_job, make_result
 
 
 class _FakeParser:
-    def parse(self, docs, model):
-        return [make_result([make_job(start="2020", end="Present")])]
+    def parse(self, doc):
+        return make_result([make_job(start="2020", end="Present")])
 
 
 def test_run_exports_one_candidate_per_resume(tmp_path, monkeypatch):

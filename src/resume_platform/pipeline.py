@@ -30,7 +30,7 @@ def run(raw_dir: Path | None = None, out_dir: Path | None = None) -> dict[str, P
     records = []
     for i, path in enumerate(files, 1):
         doc = convert_file(path)
-        result = parser.parse([doc], settings.parse_model)[0]
+        result = parser.parse(doc)
         print(f"[{i}/{len(files)}] {result.status:<7} {result.route:<8} {result.latency_s:4.1f}s")
         records.append(build_record(result, builder))
 

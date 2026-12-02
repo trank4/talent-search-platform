@@ -10,7 +10,7 @@ from typing import Literal
 
 from .schema import ResumeExtract
 
-Status = Literal["ok", "invalid", "error"]
+Status = Literal["ok", "error"]
 
 
 @dataclass

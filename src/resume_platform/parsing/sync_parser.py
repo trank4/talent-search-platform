@@ -12,6 +12,7 @@ import time
 import anthropic
 
 from ..config import settings
+from ..conversion import ConvertedDoc
 from .prompts import SYSTEM_PROMPT, build_user_content
 from .result import ParseResult
 from .schema import ResumeExtract
@@ -20,65 +21,41 @@ MAX_TOKENS = 8192
 
 
 class SyncParser:
-    def __init__(self, client: anthropic.Anthropic | None = None) -> None:
-        # Pass a client to inject a fake in tests; otherwise build one now (needs the key).
-        self.client = client or anthropic.Anthropic(api_key=settings.require_api_key())
+    """One ``messages.parse`` call per resume; a failure becomes a result, never an exception."""
 
-    def parse(self, docs, model: str) -> list[ParseResult]:
-        return [self._call(doc, model, settings.prompt_version) for doc in docs]
+    def __init__(self) -> None:
+        self.client = anthropic.Anthropic(api_key=settings.require_api_key())
 
-    def _call(self, doc, model: str, version: str) -> ParseResult:
+    def parse(self, doc: ConvertedDoc) -> ParseResult:
         start = time.perf_counter()
-        base = dict(
-            doc_sha=doc.sha256,
-            file=doc.path.name,
-            model=model,
-            prompt_version=version,
-            route=doc.route,
-        )
+        data, error, usage = None, None, {"input": 0, "output": 0}
         try:
             msg = self.client.messages.parse(
-                model=model,
+                model=settings.parse_model,
                 max_tokens=MAX_TOKENS,
                 system=SYSTEM_PROMPT,
                 messages=[{"role": "user", "content": build_user_content(doc)}],
                 output_format=ResumeExtract,
             )
+            usage = {"input": msg.usage.input_tokens, "output": msg.usage.output_tokens}
+            if msg.stop_reason == "max_tokens":
+                error = "truncated (max_tokens)"
+            elif msg.parsed_output is None:
+                error = f"no parsed output ({msg.stop_reason})"
+            else:
+                data = msg.parsed_output
         except Exception as exc:  # noqa: BLE001 - record any API/validation failure as a result
-            return ParseResult(
-                **base,
-                status="error",
-                data=None,
-                error=f"{type(exc).__name__}: {exc}",
-                usage={"input": 0, "output": 0},
-                latency_s=time.perf_counter() - start,
-            )
+            error = f"{type(exc).__name__}: {exc}"
 
-        usage = {"input": msg.usage.input_tokens, "output": msg.usage.output_tokens}
-        latency = time.perf_counter() - start
-        if msg.stop_reason == "max_tokens":
-            return ParseResult(
-                **base,
-                status="error",
-                data=None,
-                error="truncated (max_tokens)",
-                usage=usage,
-                latency_s=latency,
-            )
-        if msg.parsed_output is None:
-            return ParseResult(
-                **base,
-                status="invalid",
-                data=None,
-                error=f"no parsed output ({msg.stop_reason})",
-                usage=usage,
-                latency_s=latency,
-            )
         return ParseResult(
-            **base,
-            status="ok",
-            data=msg.parsed_output,
-            error=None,
+            doc_sha=doc.sha256,
+            file=doc.path.name,
+            model=settings.parse_model,
+            prompt_version=settings.prompt_version,
+            route=doc.route,
+            status="ok" if data is not None else "error",
+            data=data,
+            error=error,
             usage=usage,
-            latency_s=latency,
+            latency_s=time.perf_counter() - start,
         )

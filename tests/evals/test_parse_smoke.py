@@ -34,7 +34,7 @@ def parser() -> SyncParser:
 def test_parse_resume(filename: str, parser: SyncParser) -> None:
     doc = convert_file(settings.raw_dir / filename)
 
-    result = parser.parse([doc], settings.parse_model)[0]  # <-- breakpoint here to step in
+    result = parser.parse(doc)  # <-- breakpoint here to step in
 
     print(f"\n=== {filename} ===")
     print(f"status={result.status} route={result.route} tokens={result.usage}")
