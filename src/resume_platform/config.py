@@ -36,7 +36,7 @@ class Settings(BaseSettings):
     parse_model: str = "claude-haiku-4-5-20251001"
 
     # --- Reproducibility -----------------------------------------------------
-    prompt_version: str = "v2"
+    prompt_version: str = "v3"
     # "Present" / "till date" resolve to this fixed date (PLAN §9), so years of
     # experience are reproducible regardless of when the pipeline runs.
     as_of_date: date = date(2025, 10, 1)

@@ -58,8 +58,6 @@ class ResumeExtract(BaseModel):
     region_evidence: LabelEvidence
     strategies: list[Strategy]
     strategy_evidence: LabelEvidence
-    primary_sectors: list[Sector]
-    sector_evidence: LabelEvidence
     cfa_status: CfaStatus
     other_certifications: list[str]
     languages: list[str]

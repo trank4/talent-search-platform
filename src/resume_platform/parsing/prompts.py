@@ -38,6 +38,10 @@ everything else that is a salaried role is full_time.
 - region is where the candidate CURRENTLY works, not their phone number or where they studied. \
 If no current location is stated, use the location of the most recent job; use unknown only \
 when neither is given.
+- Job `sectors` are the industries the candidate covered or invested in IN THAT JOB. Leave \
+`sectors` empty for investment banking, consulting, corporate and other non-investment roles. \
+Only list sectors the job text names explicitly. A generalist or sector-agnostic role gets \
+[generalist], never a list of every sector.
 - Strip honorifics and suffixes from `name` ("Dr.", ", CFA"), but record CFA in cfa_status.
 - When the resume contradicts itself or is ambiguous, record it in extraction_notes instead of \
 guessing.

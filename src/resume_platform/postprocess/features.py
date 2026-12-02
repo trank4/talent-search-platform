@@ -20,6 +20,7 @@ from ..taxonomy import (
     BUY_SIDE_FIRM_TYPES,
     DEGREE_LEVEL_RANK,
     EmploymentType,
+    Sector,
     SeniorityBand,
 )
 from .dates import ParsedDate, parse_date, parse_duration_months
@@ -122,6 +123,22 @@ def candidate_id(name: str, email: str) -> str:
     return hashlib.sha256(key.encode()).hexdigest()[:12]
 
 
+def candidate_sectors(jobs: list[NormalizedJob]) -> list[str]:
+    """Union of full-time job sectors, most recent job first.
+
+    Why computed here: the model tags sectors per job (empty for banking/consulting roles), and
+    the candidate-level list is plain set logic. ``generalist`` is only a fallback, used when no
+    job names a specific sector.
+    """
+
+    seen: list[str] = []
+    for job in jobs:
+        if job.is_full_time:
+            seen += [s for s in job.sectors if s not in seen]
+    specific = [s for s in seen if s != Sector.GENERALIST]
+    return specific or [Sector.GENERALIST.value]
+
+
 def seniority_band(years: float) -> SeniorityBand:
     if years < settings.seniority_mid_min_years:
         return SeniorityBand.JUNIOR
@@ -172,7 +189,7 @@ class FeatureBuilder:
             "current_location": d.current_location or None,
             "region": d.region.value,
             "strategies": [s.value for s in d.strategies],
-            "primary_sectors": [s.value for s in d.primary_sectors],
+            "primary_sectors": candidate_sectors(jobs),
             "cfa_status": d.cfa_status.value,
             "current_firm": current.firm if current else None,
             "current_title": current.title if current else None,
