@@ -14,7 +14,7 @@ from dataclasses import asdict, dataclass, field
 from datetime import date
 
 from ..config import settings
-from ..parsing.base import ParseResult
+from ..parsing.result import ParseResult
 from ..parsing.schema import Job
 from ..taxonomy import (
     BUY_SIDE_FIRM_TYPES,

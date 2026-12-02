@@ -12,14 +12,14 @@ import time
 import anthropic
 
 from ..config import settings
-from .base import ParseResult, ResumeParser
 from .prompts import SYSTEM_PROMPT, build_user_content
+from .result import ParseResult
 from .schema import ResumeExtract
 
 MAX_TOKENS = 8192
 
 
-class SyncParser(ResumeParser):
+class SyncParser:
     def __init__(self, client: anthropic.Anthropic | None = None) -> None:
         # Pass a client to inject a fake in tests; otherwise build one now (needs the key).
         self.client = client or anthropic.Anthropic(api_key=settings.require_api_key())

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from .base import ParseResult, ResumeParser
+from .result import ParseResult
 from .schema import Education, Job, LabelEvidence, ResumeExtract
 from .sync_parser import SyncParser
 
@@ -12,6 +12,5 @@ __all__ = [
     "LabelEvidence",
     "ParseResult",
     "ResumeExtract",
-    "ResumeParser",
     "SyncParser",
 ]

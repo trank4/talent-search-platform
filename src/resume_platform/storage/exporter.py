@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from ..parsing.base import ParseResult
+from ..parsing.result import ParseResult
 from ..postprocess.features import FeatureBuilder
 
 CANDIDATES_JSON = "candidates.json"

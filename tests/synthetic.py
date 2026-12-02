@@ -2,7 +2,7 @@
 
 from datetime import date
 
-from resume_platform.parsing.base import ParseResult
+from resume_platform.parsing.result import ParseResult
 from resume_platform.parsing.schema import Education, Job, LabelEvidence, ResumeExtract
 
 AS_OF = date(2025, 10, 1)
