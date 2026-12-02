@@ -1,13 +1,15 @@
 """Read-side access to exported candidates for the app (PLAN §10).
 
 The app depends only on ``CandidateRepository``. Subclasses only say where the records come
-from (local JSON now; Streamlit secrets and the synthetic demo set in M9), and the base class
-builds the DataFrames. Deliberately imports nothing from ``parsing`` so the deployed app runs
-with the main dependencies only (no ``anthropic``).
+from (the local export file, or the packed copy kept in Streamlit secrets for the deployed app),
+and the base class builds the DataFrames. Deliberately imports nothing from ``parsing`` so the
+deployed app runs with the main dependencies only (no ``anthropic``).
 """
 
 from __future__ import annotations
 
+import base64
+import gzip
 import json
 from abc import ABC, abstractmethod
 from functools import cached_property
@@ -16,6 +18,19 @@ from pathlib import Path
 import pandas as pd
 
 from ..config import settings
+
+# Streamlit secrets key holding the packed candidates.json on the deployed app.
+SECRET_KEY = "candidates_gz_b64"
+
+
+def pack(raw: bytes) -> str:
+    """gzip + base64, so candidates.json fits in one Streamlit secret string."""
+
+    return base64.b64encode(gzip.compress(raw)).decode("ascii")
+
+
+def unpack(packed: str) -> list[dict]:
+    return json.loads(gzip.decompress(base64.b64decode(packed)))
 
 
 class CandidateRepository(ABC):
@@ -59,3 +74,13 @@ class JsonRepository(CandidateRepository):
 
     def load_records(self) -> list[dict]:
         return json.loads(self.path.read_text(encoding="utf-8"))
+
+
+class PackedRepository(CandidateRepository):
+    """Deployed app: candidates.json packed into a Streamlit secret (no data files in the repo)."""
+
+    def __init__(self, packed: str) -> None:
+        self.packed = packed
+
+    def load_records(self) -> list[dict]:
+        return unpack(self.packed)

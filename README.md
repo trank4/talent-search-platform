@@ -5,8 +5,8 @@ LLM-based resume parsing and search for a hedge-fund Business Development team
 structured schema with the Anthropic API (Haiku), post-processed and scored in Python, and
 served through a Streamlit search app. **Live app:** _link added after deploy._
 
-> Built for a take-home case study. The case materials are not included; the bundled demo
-> dataset is synthetic. All candidates shown are fictional.
+> Built for a take-home case study. The case materials and parsed data are not included in this
+> repo. All candidates shown in the app are fictional sample data provided for the case study.
 
 ## Architecture
 
@@ -46,12 +46,29 @@ PYTHONPATH=src poetry run python -m resume_platform.pipeline   # parse (Haiku) +
 poetry run streamlit run app/streamlit_app.py    # run the app locally
 ```
 
+## Deploy (Streamlit Community Cloud)
+
+The app reads `data/exports/candidates.json` when it exists (local runs). The deployed app has no
+data files, so the same JSON is packed (gzip + base64) into one Streamlit secret:
+
+```bash
+PYTHONPATH=src poetry run python -m resume_platform.pipeline      # writes data/exports/
+PYTHONPATH=src poetry run python -m resume_platform.pack_secret   # writes .streamlit/secrets.toml (gitignored)
+```
+
+1. On share.streamlit.io, create an app from this repo: branch `main`, file
+   `app/streamlit_app.py`, Python **3.12** (Advanced settings).
+2. Paste the contents of `.streamlit/secrets.toml` into the app's **Settings → Secrets**.
+3. Dependencies come from `requirements.txt` (app runtime only; no API key needed).
+
+After re-running the pipeline, re-pack and update the secret.
+
 ## Data & privacy
 
 Resumes are PII sent to a third-party API. The recruiter materials and everything derived from
 them stay local and are never committed (see `docs/PLAN.md` §15.1); `.gitignore` plus a CI guard
-enforce this. The deployed app reads only the parsed export (via `CandidateRepository`), not the
-API key. PII masking and zero-retention options are future work.
+enforce this. The deployed app reads only the parsed export, packed into a Streamlit secret, and never
+needs the API key. PII masking and zero-retention options are future work.
 
 ## Design decisions & future work
 

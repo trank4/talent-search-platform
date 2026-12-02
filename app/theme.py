@@ -37,6 +37,7 @@ TEMPLATE_NAME = "millennium"
 
 # Text-only wordmark (no logo asset): the app is a case study, not an official product.
 BRAND = "Millennium"
+DISCLAIMER = "All candidates are fictional sample data provided for this case study."
 WORDMARK_HTML = '<p class="mlp-wordmark">Millennium</p><hr class="mlp-wordmark-rule">'
 
 
