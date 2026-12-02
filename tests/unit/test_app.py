@@ -21,7 +21,7 @@ from app.filters.base import (
     TextSearchFilter,
     TriStateFilter,
 )
-from app.filters.registry import FILTERS
+from app.filters.registry import KEYWORD_FILTERS, SHARED_FILTERS
 from resume_platform.taxonomy import CfaStatus
 
 
@@ -81,7 +81,7 @@ def _names(df, f, state):
 
 
 def test_multiselect_scalar_column(df):
-    f = MultiSelectFilter("r", "Region", "g", column="region")
+    f = MultiSelectFilter("r", "Region", column="region")
     assert _names(df, f, (("us", "apac"), ANY)) == ["Ann", "Cy"]
 
 
@@ -95,32 +95,32 @@ def test_multiselect_scalar_column(df):
     ],
 )
 def test_multiselect_list_column_any_all(df, codes, mode, expected):
-    f = MultiSelectFilter("s", "Sector", "g", column="primary_sectors")
+    f = MultiSelectFilter("s", "Sector", column="primary_sectors")
     assert _names(df, f, (codes, mode)) == expected
 
 
 def test_range_filter_inclusive(df):
-    f = RangeFilter("y", "Years", "g", column="total_years_ft")
+    f = RangeFilter("y", "Years", column="total_years_ft")
     assert _names(df, f, (2.0, 5.5)) == ["Bo", "Cy"]
     assert f.bounds(df) == (0.0, 8.0)
 
 
 def test_tristate_filter(df):
-    f = TriStateFilter("b", "Buy-side", "g", column="has_buy_side")
+    f = TriStateFilter("b", "Buy-side", column="has_buy_side")
     assert _names(df, f, True) == ["Ann"]
     assert _names(df, f, False) == ["Bo", "Cy"]
 
 
 def test_text_search_requires_all_terms(df):
-    f = TextSearchFilter("k", "Keyword", "g")
+    f = TextSearchFilter("k", "Keyword")
     assert _names(df, f, ("healthcare",)) == ["Ann", "Cy"]
     assert _names(df, f, ("ann", "long/short")) == ["Ann"]
     assert _names(df, f, ("ann", "quant")) == []
 
 
 def test_panel_ands_active_filters_and_skips_inactive(df):
-    panel = FilterPanel(FILTERS)
-    states = {f.key: None for f in FILTERS}
+    panel = FilterPanel(SHARED_FILTERS, prefix="t")
+    states = {f.key: None for f in SHARED_FILTERS}
     assert len(panel.apply(df, states)) == 3
     states |= {"sector": (("healthcare",), ANY), "buy_side": False}
     assert list(panel.apply(df, states)["name"]) == ["Cy"]
@@ -136,7 +136,7 @@ def test_panel_ands_active_filters_and_skips_inactive(df):
     ],
 )
 def test_cfa_filter_groups(df, groups, expected):
-    f = next(f for f in FILTERS if f.key == "cfa")
+    f = next(f for f in SHARED_FILTERS if f.key == "cfa")
     assert _names(df, f, (groups, ANY)) == expected
 
 
@@ -144,10 +144,12 @@ def test_cfa_grouping_covers_every_status():
     assert set(CFA_GROUP_OF) == {s.value for s in CfaStatus}
 
 
-def test_registry_has_the_seven_mvp_filters():
-    assert [f.key for f in FILTERS] == [
-        "keyword", "region", "strategy", "sector", "years", "buy_side", "cfa",
+def test_filter_sets():
+    # profile filters are shared by both tabs; keyword search is only for the table
+    assert [f.key for f in SHARED_FILTERS] == [
+        "region", "strategy", "sector", "years", "buy_side", "cfa",
     ]  # fmt: skip
+    assert [f.key for f in KEYWORD_FILTERS] == ["keyword"]
 
 
 # --- charts --------------------------------------------------------------------------------

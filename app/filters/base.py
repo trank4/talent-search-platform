@@ -2,7 +2,8 @@
 
 Each filter's ``render`` draws a widget and returns its *state*, or ``None`` when it filters
 nothing. ``mask`` is pure (DataFrame + state -> boolean Series) so it is unit-tested without
-Streamlit. ``FilterPanel`` ANDs the active masks.
+Streamlit. A ``FilterPanel`` lays its filters out in a row inside a tab and ANDs the active
+masks; each panel has its own key prefix, so the same filter can appear in several tabs.
 """
 
 from __future__ import annotations
@@ -25,14 +26,9 @@ def _all_true(df: pd.DataFrame) -> pd.Series:
 class Filter(ABC):
     key: str
     label: str
-    group: str
-
-    @property
-    def widget_key(self) -> str:
-        return f"filter_{self.key}"
 
     @abstractmethod
-    def render(self, df: pd.DataFrame) -> Any:
+    def render(self, df: pd.DataFrame, wkey: str) -> Any:
         """Draw the widget; return its state, or None when inactive."""
 
     @abstractmethod
@@ -42,8 +38,10 @@ class Filter(ABC):
     def is_active(self, state: Any) -> bool:
         return state is not None
 
-    def widget_keys(self) -> list[str]:
-        return [self.widget_key]
+    def widget_keys(self, wkey: str) -> list[str]:
+        """Session-state keys this filter's widgets use (for "Clear")."""
+
+        return [wkey]
 
 
 @dataclass
@@ -58,14 +56,14 @@ class MultiSelectFilter(Filter):
     options: dict[str, str] | None = None
     match_toggle: bool = False
 
-    def render(self, df: pd.DataFrame) -> Any:
+    def render(self, df: pd.DataFrame, wkey: str) -> Any:
         opts = self.options or {}
         codes = st.multiselect(
-            self.label, list(opts), format_func=lambda c: opts.get(c, c), key=self.widget_key
+            self.label, list(opts), format_func=lambda c: opts.get(c, c), key=wkey
         )
         mode = ANY
         if self.match_toggle and len(codes) > 1:
-            mode = st.radio("Match", [ANY, ALL], horizontal=True, key=f"{self.widget_key}_mode")
+            mode = st.radio("Match", [ANY, ALL], horizontal=True, key=f"{wkey}_mode")
         return (tuple(codes), mode) if codes else None
 
     def mask(self, df: pd.DataFrame, state: Any) -> pd.Series:
@@ -78,8 +76,8 @@ class MultiSelectFilter(Filter):
 
         return df[self.column].map(keep).astype(bool)
 
-    def widget_keys(self) -> list[str]:
-        return [self.widget_key, f"{self.widget_key}_mode"]
+    def widget_keys(self, wkey: str) -> list[str]:
+        return [wkey, f"{wkey}_mode"]
 
 
 @dataclass
@@ -94,9 +92,9 @@ class RangeFilter(Filter):
         high = float(values.max()) if len(values) else 0.0
         return 0.0, float(-(-high // self.step) * self.step) or self.step
 
-    def render(self, df: pd.DataFrame) -> Any:
+    def render(self, df: pd.DataFrame, wkey: str) -> Any:
         low, high = self.bounds(df)
-        chosen = st.slider(self.label, low, high, (low, high), self.step, key=self.widget_key)
+        chosen = st.slider(self.label, low, high, (low, high), self.step, key=wkey)
         return None if tuple(chosen) == (low, high) else tuple(chosen)
 
     def mask(self, df: pd.DataFrame, state: Any) -> pd.Series:
@@ -111,8 +109,8 @@ class TriStateFilter(Filter):
 
     column: str = ""
 
-    def render(self, df: pd.DataFrame) -> Any:
-        choice = st.radio(self.label, [ANY, "Yes", "No"], horizontal=True, key=self.widget_key)
+    def render(self, df: pd.DataFrame, wkey: str) -> Any:
+        choice = st.radio(self.label, [ANY, "Yes", "No"], horizontal=True, key=wkey)
         return None if choice == ANY else choice == "Yes"
 
     def mask(self, df: pd.DataFrame, state: Any) -> pd.Series:
@@ -125,9 +123,11 @@ class TextSearchFilter(Filter):
 
     column: str = "search_text"
 
-    def render(self, df: pd.DataFrame) -> Any:
+    def render(self, df: pd.DataFrame, wkey: str) -> Any:
         text = st.text_input(
-            self.label, key=self.widget_key, placeholder="e.g. healthcare long/short"
+            self.label,
+            key=wkey,
+            placeholder="Name, firm, title, skill, school… e.g. healthcare analyst",
         )
         terms = tuple(t for t in text.lower().split() if t)
         return terms or None
@@ -141,10 +141,18 @@ class TextSearchFilter(Filter):
 
 
 class FilterPanel:
-    """Renders filters by group in the sidebar and combines their masks with AND."""
+    """A group of filters: text search full width, the rest in one row; ANDs their masks.
 
-    def __init__(self, filters: list[Filter]) -> None:
+    ``show_status`` adds the "N filters active · Clear filters" line under the row.
+    """
+
+    def __init__(self, filters: list[Filter], prefix: str, show_status: bool = True) -> None:
         self.filters = filters
+        self.prefix = prefix
+        self.show_status = show_status
+
+    def wkey(self, f: Filter) -> str:
+        return f"{self.prefix}_{f.key}"
 
     def apply(self, df: pd.DataFrame, states: dict[str, Any]) -> pd.DataFrame:
         """Pure: keep rows passing every active filter."""
@@ -158,24 +166,28 @@ class FilterPanel:
 
     def _clear(self) -> None:
         for f in self.filters:
-            for key in f.widget_keys():
+            for key in f.widget_keys(self.wkey(f)):
                 st.session_state.pop(key, None)
 
     def render(self, df: pd.DataFrame) -> dict[str, Any]:
         states: dict[str, Any] = {}
-        group = None
-        with st.sidebar:
-            header = st.container()
-            for f in self.filters:
-                if f.group != group:
-                    group = f.group
-                    st.markdown(f'<p class="mlp-label">{group}</p>', unsafe_allow_html=True)
-                states[f.key] = f.render(df)
-            active = sum(
-                f.is_active(s) for f, s in zip(self.filters, states.values(), strict=False)
-            )
-            with header:
-                left, right = st.columns([3, 2], vertical_alignment="center")
-                left.markdown(f"**Filters** · {active} active")
-                right.button("Clear all", on_click=self._clear, disabled=not active)
+        searches = [f for f in self.filters if isinstance(f, TextSearchFilter)]
+        others = [f for f in self.filters if not isinstance(f, TextSearchFilter)]
+        for f in searches:
+            states[f.key] = f.render(df, self.wkey(f))
+        if others:
+            for col, f in zip(st.columns(len(others)), others, strict=True):
+                with col:
+                    states[f.key] = f.render(df, self.wkey(f))
+        if not self.show_status:
+            return states
+        active = sum(f.is_active(states[f.key]) for f in self.filters)
+        left, right = st.columns([6, 1], vertical_alignment="center")
+        left.markdown(
+            f'<p class="mlp-label">{active} filter{"" if active == 1 else "s"} active</p>',
+            unsafe_allow_html=True,
+        )
+        right.button(
+            "Clear filters", key=f"{self.prefix}_clear", on_click=self._clear, disabled=not active
+        )
         return states

@@ -23,7 +23,7 @@ from app.charts.registry import CHARTS, KPI  # noqa: E402
 from app.components import detail  # noqa: E402
 from app.data import candidates_frame, results_table  # noqa: E402
 from app.filters.base import FilterPanel  # noqa: E402
-from app.filters.registry import FILTERS  # noqa: E402
+from app.filters.registry import KEYWORD_FILTERS, SHARED_FILTERS  # noqa: E402
 from resume_platform.storage.repository import CandidateRepository, JsonRepository  # noqa: E402
 
 
@@ -37,8 +37,13 @@ def load_candidates() -> pd.DataFrame:
     return candidates_frame(repository())
 
 
-def candidates_tab(df: pd.DataFrame) -> None:
-    st.markdown(f'<p class="mlp-label">{len(df)} candidates</p>', unsafe_allow_html=True)
+SHARED_PANEL = FilterPanel(SHARED_FILTERS, prefix="shared")
+KEYWORD_PANEL = FilterPanel(KEYWORD_FILTERS, prefix="keyword", show_status=False)
+
+
+def candidates_tab(shared: pd.DataFrame, total: int) -> None:
+    df = KEYWORD_PANEL.apply(shared, KEYWORD_PANEL.render(shared))
+    st.markdown(f'<p class="mlp-label">{len(df)} of {total} candidates</p>', unsafe_allow_html=True)
     if df.empty:
         st.info("No candidates match the current filters. Try clearing some filters.")
         return
@@ -86,14 +91,13 @@ def main() -> None:
     )
 
     df = load_candidates()
-    panel = FilterPanel(FILTERS)
-    filtered = panel.apply(df, panel.render(df))
+    shared = SHARED_PANEL.apply(df, SHARED_PANEL.render(df))  # drives both tabs
 
     candidates, insights = st.tabs(["Candidates", "Insights"])
     with candidates:
-        candidates_tab(filtered)
+        candidates_tab(shared, total=len(df))
     with insights:
-        insights_tab(filtered)
+        insights_tab(shared)
 
     st.markdown(
         '<p class="mlp-footer">Case study prototype — not an official Millennium application.</p>',
